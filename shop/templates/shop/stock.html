@@ -1,0 +1,6 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Stock</h1><p><a class="btn o" href="{% url 'stock_new' %}">+ New item</a></p>
+<table><tr><th>Item</th><th class="n">On hand</th><th>Unit</th><th class="n">Reorder at</th><th></th><th></th></tr>
+{% for s in items %}<tr><td>{{ s.name }}</td><td class="n">{{ s.quantity }}</td><td>{{ s.unit }}</td><td class="n">{{ s.reorder_level }}</td>
+<td>{% if s.is_low %}<span class="late">REORDER</span>{% endif %}</td><td><a href="{% url 'stock_move' s.pk %}">Record in/out</a></td></tr>
+{% empty %}<tr><td colspan="6" class="mute">No stock items.</td></tr>{% endfor %}</table>{% endblock %}

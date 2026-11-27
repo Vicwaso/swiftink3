@@ -1,0 +1,35 @@
+from django.contrib.auth import views as auth
+from django.urls import path
+from . import views as v
+
+urlpatterns = [
+    path("login/", auth.LoginView.as_view(template_name="shop/login.html"), name="login"),
+    path("logout/", auth.LogoutView.as_view(), name="logout"),
+    path("", v.dashboard, name="dashboard"),
+    path("orders/", v.order_list, name="orders"),
+    path("orders/new/", v.order_edit, name="order_new"),
+    path("orders/<int:pk>/", v.order_detail, name="order"),
+    path("orders/<int:pk>/edit/", v.order_edit, name="order_edit"),
+    path("orders/<int:pk>/action/", v.order_action, name="order_action"),
+    path("orders/<int:pk>/note/", v.order_note, name="order_note"),
+    path("orders/<int:pk>/payment/", v.order_payment, name="order_payment"),
+    path("orders/<int:pk>/stk/", v.order_stk, name="order_stk"),
+    path("orders/<int:pk>/proof/", v.order_proof, name="order_proof"),
+    path("orders/<int:pk>/invoice/", v.invoice, name="invoice"),
+    path("orders/<int:pk>/whatsapp/", v.order_whatsapp, name="order_whatsapp"),
+    path("payments/<int:pk>/receipt/", v.receipt, name="receipt"),
+    path("customers/", v.customer_list, name="customers"),
+    path("customers/new/", v.customer_edit, name="customer_new"),
+    path("customers/<int:pk>/", v.customer_detail, name="customer"),
+    path("customers/<int:pk>/edit/", v.customer_edit, name="customer_edit"),
+    path("stock/", v.stock_list, name="stock"),
+    path("stock/new/", v.stock_new, name="stock_new"),
+    path("stock/<int:pk>/move/", v.stock_move, name="stock_move"),
+    path("reports/", v.reports, name="reports"),
+    path("export/<str:what>.csv", v.export_csv, name="export"),
+    path("track/", v.track_lookup, name="track"),
+    path("track/view/", v.track_view, name="track_view"),
+    path("track/pay/", v.track_pay, name="track_pay"),
+    path("track/proof/<int:pk>/", v.track_proof, name="track_proof"),
+    path("mpesa/callback/<str:secret>/", v.mpesa_callback, name="mpesa_callback"),
+]

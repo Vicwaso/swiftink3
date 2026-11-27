@@ -1,0 +1,8 @@
+{% extends "shop/_print.html" %}{% block t %}Invoice {{ order.number }}{% endblock %}{% block body %}
+<h2 class="c">INVOICE {{ order.number }}</h2><p>{{ order.customer.name }}<br>{{ order.customer.phone }}<br>Date: {{ order.created|date:"d M Y" }}{% if order.due_date %} | Due: {{ order.due_date|date:"d M Y" }}{% endif %}</p>
+<table><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Amount</th></tr>
+{% for i in order.items.all %}<tr><td>{{ i.product }}{% if i.extras_note %}<br><small>+ {{ i.extras_note }}</small>{% endif %}</td><td class="n">{{ i.quantity }}</td><td class="n">{{ i.unit_price|floatformat:0 }}</td><td class="n">{{ i.line_total|floatformat:0 }}</td></tr>{% endfor %}
+{% if order.delivery_fee %}<tr><td colspan="3">Delivery</td><td class="n">{{ order.delivery_fee|floatformat:0 }}</td></tr>{% endif %}
+<tr><th colspan="3">Total (KES)</th><th class="n">{{ order.total|floatformat:0 }}</th></tr>
+<tr><td colspan="3">Paid</td><td class="n">{{ order.paid|floatformat:0 }}</td></tr><tr><th colspan="3">Balance due</th><th class="n">{{ order.balance|floatformat:0 }}</th></tr></table>
+<p class="c">Deposit of 40% (KES {{ order.deposit_due|floatformat:0 }}) is required before printing.</p>{% endblock %}

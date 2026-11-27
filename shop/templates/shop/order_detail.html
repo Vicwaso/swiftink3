@@ -1,0 +1,52 @@
+{% extends "shop/base.html" %}{% block content %}
+<div class="row"><h1 style="margin:0">{{ order.number }}</h1><span class="tag">{{ order.stage_label }}</span>
+{% if order.is_late %}<span class="late">LATE</span>{% endif %}
+<span class="r" style="margin-left:auto">{% if order.stage != "completed" and order.stage != "cancelled" %}<a class="btn o" href="{% url 'order_edit' order.pk %}">Edit</a> {% endif %}
+<a class="btn o" href="{% url 'invoice' order.pk %}">Invoice</a> <a class="btn o" href="{% url 'invoice' order.pk %}?size=80">Invoice 80mm</a>
+<a class="btn" href="{{ wa }}" target="_blank">WhatsApp customer</a></span></div>
+<div class="card" style="margin-top:1rem"><a href="{% url 'customer' order.customer.pk %}">{{ order.customer.name }}</a> | {{ order.customer.phone }}
+<br>Due: {{ order.due_date|date:"D d M Y"|default:"not set" }} | {{ order.get_delivery_method_display }}{% if order.delivery_method == "deliver" %}: {{ order.address }}{% endif %}
+{% if order.internal_notes %}<br><span class="mute">Staff: {{ order.internal_notes }}</span>{% endif %}</div>
+
+<table><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit</th><th>Extras</th><th class="n">Line</th></tr>
+{% for i in order.items.all %}<tr><td>{{ i.product }}<div class="mute">{{ i.specification }}</div></td><td class="n">{{ i.quantity }}</td><td class="n">{{ i.unit_price|floatformat:0 }}</td><td>{{ i.extras_note }} {% if i.extras_amount %}({{ i.extras_amount|floatformat:0 }}){% endif %}</td><td class="n">{{ i.line_total|floatformat:0 }}</td></tr>{% endfor %}
+{% if order.delivery_fee %}<tr><td colspan="4">Delivery fee</td><td class="n">{{ order.delivery_fee|floatformat:0 }}</td></tr>{% endif %}
+<tr><th colspan="4">Total</th><th class="n">{{ order.total|floatformat:0 }}</th></tr>
+<tr><td colspan="4">Paid</td><td class="n">{{ order.paid|floatformat:0 }}</td></tr>
+<tr><td colspan="4"><b>Balance</b></td><td class="n"><b>{{ order.balance|floatformat:0 }}</b></td></tr>
+<tr><td colspan="4">Deposit ({{ order.deposit_due|floatformat:0 }}) {% if order.deposit_paid %}<span class="tag">paid</span>{% else %}<span class="late">outstanding {{ order.deposit_remaining|floatformat:0 }}</span>{% endif %}</td><td></td></tr></table>
+
+<h2>Move the job</h2><div class="card">
+{% if order.stage != "cancelled" %}<form method="post" action="{% url 'order_action' order.pk %}" class="row">{% csrf_token %}
+{% if order.next_stages %}<select name="stage">{% for c,l in order.next_stages %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select>
+<input name="note" placeholder="Note (needed for override)" size="30">
+{% if user.is_superuser %}<label style="display:inline"><input type="checkbox" name="override"> Override deposit rule</label>{% endif %}
+<button name="action" value="advance">Move forward</button>{% endif %}
+{% if order.can_go_back %}<button name="action" value="back" class="btn o" style="color:var(--ink)">Move back one stage</button>{% endif %}
+{% if order.stage == "hold" %}<button name="action" value="resume">Resume</button>{% elif order.stage != "completed" %}<button name="action" value="hold" class="btn o" style="color:var(--ink)">Put on hold</button>{% endif %}
+{% if order.stage != "completed" %}<button name="action" value="cancel" class="btn d" onclick="return confirm('Cancel this order?')">Cancel order</button>{% endif %}
+</form>{% else %}Cancelled. History and payments are kept.{% endif %}</div>
+
+<h2>Payments</h2>
+<table><tr><th>Receipt</th><th>When</th><th>Method</th><th>Status</th><th>Ref</th><th>By</th><th class="n">Amount</th><th></th></tr>
+{% for p in payments %}<tr><td>{{ p.receipt_no }}</td><td>{{ p.created|date:"d M H:i" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.get_status_display }}{% if p.failure_reason %} <span class="mute">({{ p.failure_reason }})</span>{% endif %}</td><td>{{ p.mpesa_receipt }}</td><td>{{ p.recorded_by.get_username|default:"customer" }}</td><td class="n">{{ p.amount|floatformat:0 }}</td>
+<td>{% if p.status == "confirmed" %}<a href="{% url 'receipt' p.pk %}">A4</a> <a href="{% url 'receipt' p.pk %}?size=80">80mm</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="mute">No payments yet.</td></tr>{% endfor %}</table>
+{% if order.stage != "cancelled" and order.balance > 0 %}<div class="card row" style="margin-top:.6rem">
+<form method="post" action="{% url 'order_stk' order.pk %}" class="row">{% csrf_token %}
+{% if order.deposit_remaining > 0 %}<button name="kind" value="deposit">STK push deposit ({{ order.deposit_remaining|floatformat:0 }})</button>{% endif %}
+<button name="kind" value="balance" class="btn o" style="color:var(--ink)">STK push balance ({{ order.balance|floatformat:0 }})</button></form>
+<form method="post" action="{% url 'order_payment' order.pk %}" class="row">{% csrf_token %}
+<input name="amount" type="number" step="1" min="1" placeholder="Amount" style="width:100px" required>
+<select name="method"><option value="cash">Cash</option><option value="bank">Bank</option><option value="mpesa">M-Pesa (manual)</option></select>
+<input name="mpesa_receipt" placeholder="Reference" size="14"><button>Record payment</button></form></div>{% endif %}
+
+<h2>Artwork proofs</h2>
+<table>{% for p in proofs %}<tr><td>v{{ p.version }}</td><td><a href="{{ p.file.url }}" target="_blank">Open file</a></td><td>{{ p.get_status_display }}</td><td>{{ p.customer_comment }}</td></tr>{% empty %}<tr><td class="mute">No proofs uploaded.</td></tr>{% endfor %}</table>
+<form class="card row" method="post" enctype="multipart/form-data" action="{% url 'order_proof' order.pk %}" style="margin-top:.6rem">{% csrf_token %}<input type="file" name="file" required><button>Upload next proof version</button></form>
+
+<h2>History &amp; notes</h2>
+<form class="card" method="post" action="{% url 'order_note' order.pk %}">{% csrf_token %}{{ note_form.note }}<div class="row"><label style="display:inline">{{ note_form.customer_visible }} Show to customer</label><button>Add note</button></div></form>
+<table><tr><th>When</th><th>Stage</th><th>Note</th><th>By</th><th>Customer sees</th></tr>
+{% for l in logs %}<tr><td>{{ l.created|date:"d M H:i" }}</td><td>{{ l.get_stage_display }}</td><td>{{ l.note }}</td><td>{{ l.who }}</td><td>{{ l.customer_visible|yesno:"yes,no" }}</td></tr>{% endfor %}</table>
+{% endblock %}

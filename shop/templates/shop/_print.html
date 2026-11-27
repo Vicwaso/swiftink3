@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{% block t %}{% endblock %}</title><style>
+body{font:13px/1.4 system-ui,sans-serif;color:#000;margin:1.5rem auto;max-width:{% if size == "80" %}72mm{% else %}190mm{% endif %}}
+{% if size == "80" %}body{font-size:11px;margin:0 auto}@page{size:80mm auto;margin:3mm}{% else %}@page{size:A4;margin:12mm}{% endif %}
+table{width:100%;border-collapse:collapse}td,th{padding:3px 2px;text-align:left;border-bottom:1px dotted #999}.n{text-align:right}h1{font-size:{% if size == "80" %}15px{% else %}22px{% endif %};margin:0}
+.c{text-align:center}@media print{.np{display:none}}
+</style></head><body><p class="np"><a href="javascript:print()">Print</a> | <a href="?size=a4">A4</a> | <a href="?size=80">80mm</a></p>
+<div class="c"><h1>{{ BUSINESS_NAME }}</h1><div>Tel {{ BUSINESS_PHONE }}</div></div>{% block body %}{% endblock %}</body></html>

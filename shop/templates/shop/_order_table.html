@@ -1,0 +1,5 @@
+<table><tr><th>Order</th><th>Customer</th><th>Stage</th><th>Due</th><th class="n">Total</th><th class="n">Balance</th></tr>
+{% for o in orders %}<tr><td><a href="{% url 'order' o.pk %}">{{ o.number }}</a></td><td>{{ o.customer.name }}</td>
+<td><span class="tag">{{ o.stage_label }}</span></td><td>{{ o.due_date|date:"d M Y"|default:"-" }}{% if o.is_late %} <span class="late">LATE</span>{% endif %}</td>
+<td class="n">{{ o.total|floatformat:0 }}</td><td class="n">{{ o.balance|floatformat:0 }}</td></tr>
+{% empty %}<tr><td colspan="6" class="mute">Nothing here.</td></tr>{% endfor %}</table>

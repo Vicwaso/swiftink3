@@ -1,0 +1,6 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>{{ title }}</h1><div class="card"><form method="post">{% csrf_token %}{{ form.as_p }}
+<button>Save</button> <a class="btn o" href="{% url back %}">Back</a></form></div>
+{% if extra %}<h2>Recent movements</h2><table><tr><th>When</th><th class="n">Change</th><th>Reason</th><th>Order</th><th>By</th></tr>
+{% for m in extra %}<tr><td>{{ m.created|date:"d M H:i" }}</td><td class="n">{{ m.change }}</td><td>{{ m.reason }}</td><td>{{ m.order.number }}</td><td>{{ m.user.get_username }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

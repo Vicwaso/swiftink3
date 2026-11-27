@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Customers</h1><form class="row card" method="get"><input name="q" value="{{ q }}" placeholder="Name or phone"><button>Search</button>
+<a class="btn o" href="{% url 'customer_new' %}">+ New customer</a></form>
+<table><tr><th>Name</th><th>Phone</th><th>Email</th></tr>{% for c in customers %}<tr><td><a href="{% url 'customer' c.pk %}">{{ c.name }}</a></td><td>{{ c.phone }}</td><td>{{ c.email }}</td></tr>{% empty %}<tr><td colspan="3" class="mute">No customers.</td></tr>{% endfor %}</table>
+{% endblock %}

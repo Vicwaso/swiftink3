@@ -1,0 +1,18 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Reports</h1>
+<form class="row card" method="get">From <input type="date" name="from" value="{{ start|date:'Y-m-d' }}"> to <input type="date" name="to" value="{{ end|date:'Y-m-d' }}"><button>Apply</button>
+<a class="btn o" href="{% url 'export' 'orders' %}?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}">Export orders CSV</a>
+<a class="btn o" href="{% url 'export' 'payments' %}?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}">Export payments CSV</a></form>
+<h2>Takings (KES {{ grand|floatformat:0 }})</h2>
+<table><tr><th>Day</th><th class="n">M-Pesa</th><th class="n">Cash</th><th class="n">Bank</th><th class="n">Total</th></tr>
+{% for t in takings %}<tr><td>{{ t.day|date:"D d M" }}</td><td class="n">{{ t.mpesa|floatformat:0 }}</td><td class="n">{{ t.cash|floatformat:0 }}</td><td class="n">{{ t.bank|floatformat:0 }}</td><td class="n">{{ t.total|floatformat:0 }}</td></tr>
+{% empty %}<tr><td colspan="5" class="mute">No payments in range.</td></tr>{% endfor %}
+<tr><th>Total</th><th class="n">{{ methods.mpesa|floatformat:0 }}</th><th class="n">{{ methods.cash|floatformat:0 }}</th><th class="n">{{ methods.bank|floatformat:0 }}</th><th class="n">{{ grand|floatformat:0 }}</th></tr></table>
+<h2>Outstanding balances (KES {{ owed|floatformat:0 }} owed)</h2>{% include "shop/_order_table.html" with orders=open_orders %}
+<h2>Late</h2>{% include "shop/_order_table.html" with orders=late %}
+<h2>Due today</h2>{% include "shop/_order_table.html" with orders=due_today %}
+<h2>Jobs by stage</h2><table>{% for l,n in stage_counts %}<tr><td>{{ l }}</td><td class="n">{{ n }}</td></tr>{% endfor %}</table>
+<h2>Sales by product (orders created in range)</h2><table><tr><th>Product</th><th class="n">Quantity</th><th class="n">Value</th></tr>
+{% for s in sales %}<tr><td>{{ s.product__name }}</td><td class="n">{{ s.qty }}</td><td class="n">{{ s.value|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="3" class="mute">No sales.</td></tr>{% endfor %}</table>
+<h2>Low stock</h2><table>{% for s in low_stock %}<tr><td>{{ s.name }}</td><td class="n">{{ s.quantity }} {{ s.unit }}</td><td class="n">reorder at {{ s.reorder_level }}</td></tr>{% empty %}<tr><td class="mute">All stock above reorder level.</td></tr>{% endfor %}</table>
+{% endblock %}

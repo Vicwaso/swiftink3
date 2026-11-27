@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ BUSINESS_NAME }}{% endblock %}</title>
+<style>
+:root{--ink:#1d1f24;--mute:#6b7280;--line:#e2e4e9;--bg:#f6f6f4;--acc:#0f766e;--bad:#b42318;--warn:#b54708}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+nav{background:var(--ink);padding:.6rem 1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+nav a{color:#fff;text-decoration:none}nav b{color:#fff;margin-right:1rem}nav .r{margin-left:auto}
+main{max-width:1050px;margin:1rem auto;padding:0 1rem}
+h1{font-size:1.4rem;margin:.3rem 0 1rem}h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;color:var(--mute)}td.n,th.n{text-align:right}
+input,select,textarea{font:inherit;padding:.4rem;border:1px solid #c9ccd3;border-radius:6px;max-width:100%}
+textarea{width:100%}button,.btn{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:.45rem .8rem;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.o{background:#fff;color:var(--ink);border:1px solid #c9ccd3}.btn.d{background:var(--bad)}
+.msg{padding:.6rem .8rem;border-radius:6px;margin-bottom:.6rem;background:#e7f5f3}.msg.error{background:#fde8e6;color:var(--bad)}
+.tag{display:inline-block;padding:.1rem .5rem;border-radius:99px;background:#eceef2;font-size:.8rem}
+.late{color:var(--bad);font-weight:600}.mute{color:var(--mute)}.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}.grid .card{margin:0;text-align:center}
+.grid b{font-size:1.5rem;display:block}.errorlist{color:var(--bad);margin:0;padding:0;list-style:none}
+form p{margin:.5rem 0}form label{display:block;font-size:.85rem;color:var(--mute)}
+.steps{display:flex;gap:.3rem;flex-wrap:wrap;margin:.5rem 0}.steps span{padding:.3rem .6rem;border-radius:6px;background:#eceef2}
+.steps .on{background:var(--acc);color:#fff}.steps .done{background:#cfe9e5}
+@media(max-width:700px){table{display:block;overflow-x:auto}}
+</style></head><body>
+{% if user.is_authenticated and user.is_staff %}<nav><b>{{ BUSINESS_NAME }}</b>
+<a href="{% url 'dashboard' %}">Today</a><a href="{% url 'orders' %}">Orders</a><a href="{% url 'order_new' %}">+ New order</a>
+<a href="{% url 'customers' %}">Customers</a><a href="{% url 'stock' %}">Stock</a>
+{% if user.is_superuser %}<a href="{% url 'reports' %}">Reports</a><a href="/admin/">Admin</a>{% endif %}
+<span class="r"><form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button class="btn o" style="padding:.2rem .6rem">Log out {{ user.get_username }}</button></form></span></nav>{% endif %}
+<main>{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}{% block content %}{% endblock %}</main></body></html>

@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>{{ c.name }}</h1><div class="card"><div>{{ c.phone }} {% if c.email %}| {{ c.email }}{% endif %}</div>
+{% if c.notes %}<p>{{ c.notes|linebreaksbr }}</p>{% endif %}<a class="btn o" href="{% url 'customer_edit' c.pk %}">Edit</a>
+<a class="btn" href="{% url 'order_new' %}">New order</a></div>
+<h2>Order history</h2>{% include "shop/_order_table.html" with orders=orders %}{% endblock %}

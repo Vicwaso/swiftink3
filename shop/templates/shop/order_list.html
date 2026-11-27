@@ -1,0 +1,7 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Orders</h1>
+<form class="row card" method="get"><input name="q" value="{{ q }}" placeholder="Order no, name or phone">
+<select name="stage"><option value="">Open jobs</option>{% for c,l in stages %}<option value="{{ c }}" {% if c == stage %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="sort"><option value="due" {% if sort == "due" %}selected{% endif %}>Sort by due date</option><option value="new" {% if sort == "new" %}selected{% endif %}>Newest first</option></select>
+<button>Filter</button></form>
+{% include "shop/_order_table.html" %}{% endblock %}

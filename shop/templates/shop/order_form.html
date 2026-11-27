@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>{% if order %}Edit {{ order.number }}{% else %}New order{% endif %}</h1>
+<form method="post">{% csrf_token %}
+<div class="card">{{ form.non_field_errors }}
+<p>{{ form.customer_text.label_tag }}<input name="customer_text" list="cust" value="{{ form.customer_text.value|default:'' }}" style="width:100%" autocomplete="off">{{ form.customer_text.errors }}
+<datalist id="cust">{% for c in customers %}<option value="{{ c.name }} ({{ c.phone }})">{% endfor %}</datalist>
+<a href="{% url 'customer_new' %}">+ add new customer</a></p>
+<div class="row">{% for f in form %}{% if f.name != "customer_text" %}<p>{{ f.label_tag }}{{ f }}{{ f.errors }}</p>{% endif %}{% endfor %}</div></div>
+<h2>Items</h2>{{ formset.management_form }}{{ formset.non_form_errors }}
+<table id="items"><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Extras</th><th>Extras KES</th><th>Spec</th><th>Remove</th></tr>
+{% for f in formset %}<tr class="item">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+<td>{{ f.product }}{{ f.product.errors }}</td><td>{{ f.quantity }}{{ f.quantity.errors }}</td><td>{{ f.unit_price }}{{ f.unit_price.errors }}</td>
+<td>{{ f.extras_note }}</td><td>{{ f.extras_amount }}</td><td>{{ f.specification }}</td><td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}</table>
+<p><button type="button" class="btn o" id="add">+ Add item row</button></p>
+<template id="tpl"><tr class="item">{% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}<td>{{ formset.empty_form.product }}</td><td>{{ formset.empty_form.quantity }}</td><td>{{ formset.empty_form.unit_price }}</td><td>{{ formset.empty_form.extras_note }}</td><td>{{ formset.empty_form.extras_amount }}</td><td>{{ formset.empty_form.specification }}</td><td></td></tr></template>
+<p class="mute">Leave unit price empty to use the price list. The 40% deposit is worked out from the total.</p>
+<button>Save order</button> <a class="btn o" href="{% if order %}{% url 'order' order.pk %}{% else %}{% url 'orders' %}{% endif %}">Cancel</a></form>
+<script>
+const total=document.getElementById('id_items-TOTAL_FORMS');
+document.getElementById('add').onclick=()=>{const n=+total.value;const h=document.getElementById('tpl').innerHTML.replaceAll('__prefix__',n);
+document.getElementById('items').insertAdjacentHTML('beforeend',h);total.value=n+1;};
+</script>{% endblock %}

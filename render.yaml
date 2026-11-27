@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: swiftink-print
+    runtime: python
+    plan: starter            # persistent disks need a paid instance
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --workers 2
+    disk:
+      name: swiftink-media
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MPESA_CALLBACK_SECRET
+        generateValue: true
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: ALLOWED_HOSTS
+        value: swiftink.co.ke,.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://swiftink.co.ke
+      - key: SITE_URL
+        value: https://swiftink.co.ke
+      - key: MPESA_ENV
+        value: sandbox
+      - key: DATABASE_URL       # paste your Neon connection string
+        sync: false
+      - key: MPESA_CONSUMER_KEY
+        sync: false
+      - key: MPESA_CONSUMER_SECRET
+        sync: false
+      - key: MPESA_SHORTCODE
+        sync: false
+      - key: MPESA_PASSKEY
+        sync: false

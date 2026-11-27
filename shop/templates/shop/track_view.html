@@ -1,0 +1,23 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Order {{ order.number }}</h1>
+<div class="card"><div class="steps">{% for c,l in flow %}<span class="{% if c == order.stage %}on{% endif %}">{{ l }}</span>{% endfor %}</div>
+{% if order.stage == "hold" %}<b>This job is on hold.</b>{% elif order.stage == "cancelled" %}<b>This order was cancelled.</b>{% else %}<b>Now: {{ order.stage_label }}</b>{% endif %}
+<table style="margin-top:.6rem">{% for l in stage_times %}<tr><td>{{ l.get_stage_display }}</td><td class="n">{{ l.created|date:"D d M, H:i" }}</td></tr>{% endfor %}</table></div>
+<div class="card">Due: {{ order.due_date|date:"D d M Y"|default:"to be confirmed" }}<br>{{ order.get_delivery_method_display }}{% if order.delivery_method == "deliver" %} to {{ order.address }}{% endif %}</div>
+<table><tr><th>Item</th><th class="n">Qty</th><th class="n">Amount</th></tr>
+{% for i in order.items.all %}<tr><td>{{ i.product }}<div class="mute">{{ i.extras_note }} {{ i.specification }}</div></td><td class="n">{{ i.quantity }}</td><td class="n">{{ i.line_total|floatformat:0 }}</td></tr>{% endfor %}
+{% if order.delivery_fee %}<tr><td colspan="2">Delivery</td><td class="n">{{ order.delivery_fee|floatformat:0 }}</td></tr>{% endif %}
+<tr><th colspan="2">Total (KES)</th><th class="n">{{ order.total|floatformat:0 }}</th></tr><tr><td colspan="2">Paid</td><td class="n">{{ order.paid|floatformat:0 }}</td></tr>
+<tr><td colspan="2"><b>Balance due</b></td><td class="n"><b>{{ order.balance|floatformat:0 }}</b></td></tr></table>
+<div class="card" style="margin-top:1rem">Deposit (40%): KES {{ order.deposit_due|floatformat:0 }} - {% if order.deposit_paid %}<b>paid</b>{% else %}<b class="late">not yet paid</b>{% endif %}
+{% if order.stage != "cancelled" and order.balance > 0 %}<form method="post" action="{% url 'track_pay' %}" class="row" style="margin-top:.6rem">{% csrf_token %}
+{% if order.deposit_remaining > 0 %}<button name="kind" value="deposit">Pay deposit KES {{ order.deposit_remaining|floatformat:0 }} by M-Pesa</button>{% endif %}
+<button name="kind" value="balance" {% if order.deposit_remaining > 0 %}class="btn o" style="color:var(--ink)"{% endif %}>Pay balance KES {{ order.balance|floatformat:0 }} by M-Pesa</button></form>
+<div class="mute">An M-Pesa prompt is sent to the phone on the order.</div>{% endif %}</div>
+{% if proofs %}<h2>Artwork proofs</h2>{% for p in proofs %}<div class="card"><b>Proof v{{ p.version }}</b> - {{ p.get_status_display }}<br>
+{% if p.is_image %}<img src="{{ p.file.url }}" alt="Proof v{{ p.version }}" style="max-width:100%;max-height:420px;margin:.5rem 0"><br>{% endif %}<a href="{{ p.file.url }}" target="_blank">Open full file</a>
+{% if p.customer_comment %}<p class="mute">Your comment: {{ p.customer_comment }}</p>{% endif %}
+{% if p.status == "awaiting" %}<form method="post" action="{% url 'track_proof' p.pk %}" style="margin-top:.5rem">{% csrf_token %}<textarea name="comment" rows="2" placeholder="What would you like changed? (needed if asking for changes)"></textarea>
+<div class="row"><button name="answer" value="approve">Approve</button><button name="answer" value="changes" class="btn o" style="color:var(--ink)">Ask for changes</button></div></form>{% endif %}</div>{% endfor %}{% endif %}
+<h2>Updates</h2><table>{% for n in notes %}<tr><td style="white-space:nowrap">{{ n.created|date:"d M H:i" }}</td><td>{{ n.note }}</td></tr>{% endfor %}</table>
+<p><a class="btn" href="{{ wa }}" target="_blank">WhatsApp SwiftInk about this order</a></p>{% endblock %}

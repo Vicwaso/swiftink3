@@ -1,0 +1,9 @@
+{% extends "shop/_print.html" %}{% block t %}Receipt {{ p.receipt_no }}{% endblock %}{% block body %}
+<h2 class="c">RECEIPT {{ p.receipt_no }}</h2>
+<table><tr><td>Date</td><td class="n">{{ p.created|date:"d M Y H:i" }}</td></tr><tr><td>Order</td><td class="n">{{ order.number }}</td></tr>
+<tr><td>Customer</td><td class="n">{{ order.customer.name }}</td></tr><tr><td>Method</td><td class="n">{{ p.get_method_display }}</td></tr>
+{% if p.mpesa_receipt %}<tr><td>Reference</td><td class="n">{{ p.mpesa_receipt }}</td></tr>{% endif %}
+<tr><th>Amount paid</th><th class="n">KES {{ p.amount|floatformat:0 }}</th></tr>
+<tr><td>Order total</td><td class="n">KES {{ order.total|floatformat:0 }}</td></tr><tr><td>Total paid to date</td><td class="n">KES {{ order.paid|floatformat:0 }}</td></tr>
+<tr><td>Balance</td><td class="n">KES {{ order.balance|floatformat:0 }}</td></tr></table>
+<p class="c">Thank you for choosing {{ BUSINESS_NAME }}.</p>{% endblock %}

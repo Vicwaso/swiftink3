@@ -1,0 +1,9 @@
+{% extends "shop/base.html" %}{% block content %}
+<h1>Today</h1>
+<div class="grid">{% for label,n,code in stage_counts %}<a class="card" href="{% url 'orders' %}?stage={{ code }}" style="color:inherit;text-decoration:none"><b>{{ n }}</b>{{ label }}</a>{% endfor %}</div>
+<h2>Due today</h2>
+{% include "shop/_order_table.html" with orders=due_today %}
+<h2 class="late">Late</h2>
+{% include "shop/_order_table.html" with orders=late %}
+{% if low_stock %}<h2>Low stock</h2><div class="card">{% for s in low_stock %}<div>{{ s.name }}: {{ s.quantity }} {{ s.unit }} (reorder at {{ s.reorder_level }})</div>{% endfor %}</div>{% endif %}
+{% endblock %}
